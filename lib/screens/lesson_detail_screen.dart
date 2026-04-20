@@ -63,7 +63,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         _androidVideoController = VideoPlayerController.networkUrl(
           Uri.parse(playableUrl),
         );
-        _androidVideoInitFuture = _androidVideoController!.initialize();
+        _androidVideoInitFuture = _androidVideoController!.initialize().then((_) {
+          _androidVideoController!
+            ..setLooping(false)
+            ..play();
+        });
         return;
       }
       if (!_mediaKitInitialized) {
@@ -219,7 +223,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                 ),
               },
             )
-          : Markdown(
+          : MarkdownBody(
               data: content,
               selectable: true,
               styleSheet: _markdownStyle(context),
@@ -365,11 +369,31 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
               ),
             ),
             child: Center(
-              child: AspectRatio(
-                aspectRatio: controller.value.aspectRatio == 0
-                    ? 16 / 9
-                    : controller.value.aspectRatio,
-                child: VideoPlayer(controller),
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  AspectRatio(
+                    aspectRatio: controller.value.aspectRatio == 0
+                        ? 16 / 9
+                        : controller.value.aspectRatio,
+                    child: VideoPlayer(controller),
+                  ),
+                  IconButton.filledTonal(
+                    onPressed: () {
+                      if (controller.value.isPlaying) {
+                        controller.pause();
+                      } else {
+                        controller.play();
+                      }
+                      setState(() {});
+                    },
+                    icon: Icon(
+                      controller.value.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
